@@ -1,0 +1,29 @@
+name: Exadel CI
+
+# Build-and-test verification for the Exadel copy. Self-contained by design:
+# GitHub-hosted runners, no secrets, no reusable workflows from another
+# organisation, and nothing fetched from the upstream repository.
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install dependencies
+        run: npm ci
+      - name: Compile contracts
+        run: npx hardhat compile
+      # Mirrors the upstream `unit-test` script: hardhat test over
+      # test/unit/SmartContracts. Measured at 155 passing.
+      - name: Unit tests
+        run: npm run unit-test
